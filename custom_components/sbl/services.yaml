@@ -1,0 +1,28 @@
+sbl_on:
+  name: "SbL Einschalten"
+  description: "Aktiviert die Lichtsteuerung für eine Area basierend auf dem Status."
+  fields:
+    area:
+      name: "Area"
+      description: "Der Raum, der geschaltet werden soll (z.B. wohnzimmer)"
+      required: true
+      example: "wohnzimmer"
+    transition:
+      name: "Transition"
+      description: "Übergangszeit in Sekunden"
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 30
+          unit_of_measurement: "s"
+
+sbl_off:
+  name: "SbL Ausschalten"
+  description: "Deaktiviert die Lichtsteuerung für eine Area."
+  fields:
+    area:
+      name: "Area"
+      description: "Der Raum, der geschaltet werden soll"
+      required: true
+      example: "wohnzimmer"
