@@ -2,8 +2,11 @@
   "domain": "sbl",
   "name": "SbL - Sensor Based Lighting",
   "documentation": "https://github.com/Wengpeng1/SbL",
+  "issue_tracker": "https://github.com/Wengpeng1/SbL/issues",
   "dependencies": [],
   "codeowners": ["@Wengpeng1"],
   "version": "0.0.1",
   "iot_class": "local_push"
+  "integration_type": "hub"
 }
+
