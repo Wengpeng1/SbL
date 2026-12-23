@@ -44,6 +44,13 @@ and state. SbL comes with its own dashboard panel with a floor plan.
 - **Languages** – English and German; more languages can be added in
   [`frontend/i18n`](custom_components/sbl/frontend/i18n/README.md).
 
+## Documentation / Dokumentation
+
+- 🇬🇧 [English documentation](docs/en/README.md) – getting started, concepts, zone editor,
+  settings, panel and map, entities and services, FAQ.
+- 🇩🇪 [Deutsche Dokumentation](docs/de/README.md) – erste Schritte, Grundbegriffe, Zonen-Editor,
+  Einstellungen, Panel und Karte, Entities und Dienste, FAQ.
+
 ## Installation
 
 ### HACS (custom repository)
