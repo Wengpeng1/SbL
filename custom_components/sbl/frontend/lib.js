@@ -1,6 +1,6 @@
 // SbL – gemeinsame Bausteine für das Dashboard
-export { LitElement, html, css, nothing, svg } from "https://unpkg.com/lit@2.8.0/index.js?module";
-import { css, svg as _svg } from "https://unpkg.com/lit@2.8.0/index.js?module";
+export { LitElement, html, css, nothing, svg } from "./vendor/lit.js";
+import { css, svg as _svg } from "./vendor/lit.js";
 
 // ── Radar (LD2450 über ESPHome) ─────────────────────────────────────────────
 // Erkennt am Gerät eines Zonen-Sensors die Ziel-Koordinaten (sensor.*_ziel_N_x/y)

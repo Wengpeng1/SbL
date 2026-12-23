@@ -71,8 +71,7 @@ SbL is set up through the UI only; there is no YAML configuration.
 ## Requirements
 
 - Home Assistant 2026.1 or newer.
-- The dashboard loads the [Lit](https://lit.dev) library from `unpkg.com`, so the browser needs
-  internet access to show the panel.
+- No internet access needed: the dashboard ships its own copy of [Lit](https://lit.dev).
 
 ## Support
 
@@ -83,3 +82,6 @@ If SbL is useful to you, you can [buy me a coffee](https://buymeacoffee.com/weng
 ## License
 
 [MIT](LICENSE)
+
+The dashboard bundles [Lit](https://lit.dev) 3.3.3 (BSD-3-Clause, Google LLC), see
+[`frontend/vendor/LICENSE-lit.txt`](custom_components/sbl/frontend/vendor/LICENSE-lit.txt).
