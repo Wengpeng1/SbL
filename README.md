@@ -4,7 +4,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Validate](https://github.com/Wengpeng1/SbL/actions/workflows/validate.yml/badge.svg)](https://github.com/Wengpeng1/SbL/actions/workflows/validate.yml)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/BMC_USERNAME)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/wengpeng1)
 
 SbL is a custom integration for Home Assistant that turns your lights on and off from presence
 sensors. You set up rooms (zones), house states (e.g. day, evening, sleep) and one scene per room
@@ -78,7 +78,7 @@ SbL is set up through the UI only; there is no YAML configuration.
 
 Bugs and ideas: [issues](https://github.com/Wengpeng1/SbL/issues).
 
-If SbL is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/BMC_USERNAME). ☕
+If SbL is useful to you, you can [buy me a coffee](https://buymeacoffee.com/wengpeng1). ☕
 
 ## License
 
