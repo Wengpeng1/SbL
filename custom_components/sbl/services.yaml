@@ -1,28 +1,48 @@
-sbl_on:
-  name: "SbL Einschalten"
-  description: "Aktiviert die Lichtsteuerung für eine Area basierend auf dem Status."
+# Names and descriptions live in translations/<lang>.json ("services").
+activate_zone:
   fields:
-    area:
-      name: "Area"
-      description: "Der Raum, der geschaltet werden soll (z.B. wohnzimmer)"
+    zone_id:
       required: true
-      example: "wohnzimmer"
-    transition:
-      name: "Transition"
-      description: "Übergangszeit in Sekunden"
-      default: 2
+      example: kitchen
+      selector:
+        text:
+    state:
+      example: sleep
+      selector:
+        text:
+reset_zone:
+  fields:
+    zone_id:
+      required: true
+      example: kitchen
+      selector:
+        text:
+grant_ticket:
+  fields:
+    zone_id:
+      required: true
+      example: bathroom
+      selector:
+        text:
+    seconds:
+      example: 30
       selector:
         number:
-          min: 0
-          max: 30
-          unit_of_measurement: "s"
-
-sbl_off:
-  name: "SbL Ausschalten"
-  description: "Deaktiviert die Lichtsteuerung für eine Area."
+          min: 1
+          max: 3600
+          unit_of_measurement: s
+set_presence:
   fields:
-    area:
-      name: "Area"
-      description: "Der Raum, der geschaltet werden soll"
+    zone_id:
       required: true
-      example: "wohnzimmer"
+      example: kitchen
+      selector:
+        text:
+    presence:
+      required: true
+      selector:
+        select:
+          options:
+            - "on"
+            - "off"
+            - "auto"

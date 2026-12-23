@@ -1,0 +1,69 @@
+{
+  "title": "SbL - Sensor Based Lighting",
+  "config": {
+    "step": {
+      "user": {
+        "title": "SbL aktivieren",
+        "description": "Licht folgt der Präsenz. Zonen richtest du danach im SbL-Dashboard ein.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "SbL ist bereits eingerichtet."
+    }
+  },
+  "services": {
+    "activate_zone": {
+      "name": "Zone aktivieren",
+      "description": "Schaltet das Licht einer Zone sofort ein (Szene des aktuellen oder eines bestimmten Zustands).",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID der Zone, z. B. kueche."
+        },
+        "state": {
+          "name": "Zustand",
+          "description": "Optional. Szene dieses Zustands statt des aktuellen."
+        }
+      }
+    },
+    "reset_zone": {
+      "name": "Zone zurücksetzen",
+      "description": "Licht der Zone aus, Timer und Ticket löschen, Test-Präsenz beenden.",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID der Zone."
+        }
+      }
+    },
+    "grant_ticket": {
+      "name": "Ticket geben",
+      "description": "Erlaubt der Zone für eine Zeit das Einschalten (für Zonen mit Ticket-Pflicht).",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID der Zone."
+        },
+        "seconds": {
+          "name": "Sekunden",
+          "description": "Optional. Sonst die Ticket-Dauer der Zone."
+        }
+      }
+    },
+    "set_presence": {
+      "name": "Präsenz setzen (Test)",
+      "description": "Präsenz einer Zone erzwingen oder wieder den Sensoren überlassen.",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID der Zone."
+        },
+        "presence": {
+          "name": "Präsenz",
+          "description": "on, off oder auto (wieder die Sensoren)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "title": "SbL - Sensor Based Lighting",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Enable SbL",
+        "description": "Light follows presence. Set up zones afterwards in the SbL dashboard.",
+        "data": {}
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "SbL is already set up."
+    }
+  },
+  "services": {
+    "activate_zone": {
+      "name": "Activate zone",
+      "description": "Turns the zone's light on right away (scene of the current or of a given state).",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID of the zone, e.g. kitchen."
+        },
+        "state": {
+          "name": "State",
+          "description": "Optional. Use the scene of this state instead of the current one."
+        }
+      }
+    },
+    "reset_zone": {
+      "name": "Reset zone",
+      "description": "Turns the zone's light off, clears timer and ticket, ends test presence.",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID of the zone."
+        }
+      }
+    },
+    "grant_ticket": {
+      "name": "Grant ticket",
+      "description": "Allows the zone to switch on for a while (for zones that need a ticket).",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID of the zone."
+        },
+        "seconds": {
+          "name": "Seconds",
+          "description": "Optional. Defaults to the zone's ticket duration."
+        }
+      }
+    },
+    "set_presence": {
+      "name": "Set presence (test)",
+      "description": "Forces a zone's presence, or hands it back to the sensors.",
+      "fields": {
+        "zone_id": {
+          "name": "Zone",
+          "description": "ID of the zone."
+        },
+        "presence": {
+          "name": "Presence",
+          "description": "on, off or auto (back to the sensors)."
+        }
+      }
+    }
+  }
+}

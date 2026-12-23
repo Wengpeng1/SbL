@@ -1,13 +1,20 @@
 {
   "domain": "sbl",
   "name": "SbL - Sensor Based Lighting",
+  "codeowners": [
+    "@Wengpeng1"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/Wengpeng1/SbL",
-  "issue_tracker": "https://github.com/Wengpeng1/SbL/issues",
-  "dependencies": [],
-  "codeowners": ["@Wengpeng1"],
-  "version": "0.0.1",
+  "integration_type": "service",
   "iot_class": "local_push",
-  "integration_type": "hub",
-  "config_flow": true
+  "issue_tracker": "https://github.com/Wengpeng1/SbL/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.2.0"
 }
-

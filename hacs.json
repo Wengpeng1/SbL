@@ -1,4 +1,4 @@
 {
-  "name": "Sensor-based Lighting (SbL)",
-  "homeassistant": "2026.2.0"
+  "name": "SbL - Sensor Based Lighting",
+  "homeassistant": "2026.1.0"
 }

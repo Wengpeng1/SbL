@@ -1,4 +1,85 @@
-# SbL
-Sensor based Lighting
+# SbL – Sensor Based Lighting
 
-"I have already fully implemented the function in Node-RED and am now trying to turn it into a Home Assistant integration that switches lights and scenes via sensors."
+![SbL](custom_components/sbl/frontend/static/images/sbl-banner.jpg)
+
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Validate](https://github.com/Wengpeng1/SbL/actions/workflows/validate.yml/badge.svg)](https://github.com/Wengpeng1/SbL/actions/workflows/validate.yml)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/BMC_USERNAME)
+
+SbL is a custom integration for Home Assistant that turns your lights on and off from presence
+sensors. You set up rooms (zones), house states (e.g. day, evening, sleep) and one scene per room
+and state. SbL comes with its own dashboard panel with a floor plan.
+
+<!-- TODO: screenshots -->
+| Floor plan | Zone editor | Settings |
+|---|---|---|
+| ![Floor plan](docs/screenshot-map.png) | ![Zone editor](docs/screenshot-zone.png) | ![Settings](docs/screenshot-settings.png) |
+
+## Features
+
+- **Zones from your areas** – create rooms straight from your Home Assistant areas; lamps and
+  presence sensors of the area are taken over.
+- **Presence sensors** – several sensors per room (occupied as soon as one reports), on/off delays,
+  debouncing; counting radar sensors give the number of people.
+- **House states and scenes** – one scene per room and state, captured from the current light
+  settings with one click; states are freely configurable (colour, fallback, off delay) and can
+  come from an entity of your own (`select`, `input_select`, `input_text`). The status button in
+  the panel either sets that entity directly or only fires the event `sbl_status_request`
+  (`status`, `user`) for your own automation.
+- **Profiles** – other scenes while a trigger applies (e.g. a person or guest mode is on).
+- **Transitions and tickets** – doorways hand over to neighbouring rooms and pre-switch their light
+  dimmed; rooms that need a ticket only turn on after a transition.
+- **Light sensor and time window** – switch only when it is dark enough, or always (e.g. rooms
+  without windows).
+- **Soft off** – the light dims down when a room becomes empty and comes back if you return.
+- **Hold** – keep a room on while a sensor is above a threshold (e.g. a fan on the light switch).
+- **Wake-up light** – with calendar based skipping (e.g. holidays).
+- **Floor plan panel** – upload your floor plan, place lamps and sensors, see live presence.
+- **Entities and services** – a global switch and state select; per zone a switch, status and
+  people sensors and number settings; services
+  `sbl.activate_zone`, `sbl.reset_zone`, `sbl.grant_ticket`, `sbl.set_presence` for automations.
+- **Languages** – English and German; more languages can be added in
+  [`frontend/i18n`](custom_components/sbl/frontend/i18n/README.md).
+
+## Installation
+
+### HACS (custom repository)
+
+1. Open HACS in Home Assistant.
+2. Menu (⋮) → **Custom repositories**.
+3. Repository: `https://github.com/Wengpeng1/SbL`, type: **Integration** → **Add**.
+4. Search for **SbL**, open it and select **Download**.
+5. Restart Home Assistant.
+
+### Manual
+
+1. Download the latest release from
+   [Releases](https://github.com/Wengpeng1/SbL/releases).
+2. Copy the folder `custom_components/sbl` into your Home Assistant `config/custom_components/`
+   folder.
+3. Restart Home Assistant.
+
+## Setup
+
+1. **Settings → Devices & services → Add integration → SbL**.
+2. Open the **SbL** panel in the sidebar.
+3. Create your zones from your Home Assistant areas and check the lamps and sensors.
+4. Set a scene per zone and state.
+
+SbL is set up through the UI only; there is no YAML configuration.
+
+## Requirements
+
+- Home Assistant 2026.1 or newer.
+- The dashboard loads the [Lit](https://lit.dev) library from `unpkg.com`, so the browser needs
+  internet access to show the panel.
+
+## Support
+
+Bugs and ideas: [issues](https://github.com/Wengpeng1/SbL/issues).
+
+If SbL is useful to you, you can [buy me a coffee](https://www.buymeacoffee.com/BMC_USERNAME). ☕
+
+## License
+
+[MIT](LICENSE)
