@@ -10,10 +10,13 @@ SbL is a custom integration for Home Assistant that turns your lights on and off
 sensors. You set up rooms (zones), house states (e.g. day, evening, sleep) and one scene per room
 and state. SbL comes with its own dashboard panel with a floor plan.
 
+![Floor plan view](docs/map.png)
+*Floor plan view: live presence, lights and zones*
+
 <!-- TODO: screenshots -->
-| Floor plan | Zone editor | Settings |
-|---|---|---|
-| ![Floor plan](docs/screenshot-map.png) | ![Zone editor](docs/screenshot-zone.png) | ![Settings](docs/screenshot-settings.png) |
+| Zone editor | Settings |
+|---|---|
+| ![Zone editor](docs/screenshot-zone.png) | ![Settings](docs/screenshot-settings.png) |
 
 ## Features
 
@@ -85,3 +88,4 @@ If SbL is useful to you, you can [buy me a coffee](https://buymeacoffee.com/weng
 
 The dashboard bundles [Lit](https://lit.dev) 3.3.3 (BSD-3-Clause, Google LLC), see
 [`frontend/vendor/LICENSE-lit.txt`](custom_components/sbl/frontend/vendor/LICENSE-lit.txt).
+The icon is based on `lightbulb-auto-outline` from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache-2.0).
