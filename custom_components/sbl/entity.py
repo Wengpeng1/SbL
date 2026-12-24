@@ -58,7 +58,7 @@ class SblZoneEntity(Entity):
             identifiers={(DOMAIN, self.zone_id)},
             name=f"SbL {zone['name']}",
             manufacturer="SbL",
-            model="Übergang" if zone.get("type") == "transfer" else "Zone",
+            model="Tür" if zone.get("type") == "transfer" else "Zone",
             sw_version=VERSION,
             via_device=(DOMAIN, "sbl_global"),
         )

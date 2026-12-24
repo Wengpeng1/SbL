@@ -36,12 +36,14 @@ class SblZonePanel extends LitElement {
         _busy: { state: true },
         _selState: { state: true },
         _editing: { state: true },
+        _help: { state: true },
     };
 
     constructor() {
         super();
         this._log = [];
         this._tab = "live";
+        this._help = new Set();     // offene ?-Erklärungen im Tab Einstellen
         this._now = Date.now();
         this._rtrail = new Map();   // Spuren der Radar-Ziele (nur Anzeige)
     }
@@ -697,33 +699,113 @@ class SblZonePanel extends LitElement {
             </label>`;
     }
 
+    _featOn(z, id) {
+        if (id === "neighbors" && z.type === "transfer") return true;
+        if (["extra_times", "neighbors", "own_state", "own_light"].includes(id)) return !!z.features?.[id];
+        return !!z[id]?.enabled;
+    }
+
+    // Abschnitt einer Funktion: Titel, ?-Knopf mit der ausführlichen Erklärung, Felder
+    _sec(id, title, help, body) {
+        const open = this._help.has(id);
+        const flip = () => { const h = new Set(this._help); open ? h.delete(id) : h.add(id); this._help = h; };
+        return html`
+            <div class="tune-sec">
+                <div class="tune-head">${title}
+                    <button class="qbtn ${open ? "on" : ""}" title=${t("panel.tune.help")} @click=${flip}>?</button></div>
+                ${open ? html`<div class="qhelp">${help}</div>` : ""}
+                ${body}
+            </div>`;
+    }
+
     _renderTune() {
         const z = this.zone;
         const ep = z.entprellen ?? {};
         const tr = z.transfer ?? {};
         const sec = (ms) => Math.round((ms ?? 0) / 100) / 10;
+        const on = (id) => this._featOn(z, id);
+        const room = (z.type ?? "room") === "room";
+        const ms = (key) => (v) => this._patch({ entprellen: { [key]: Math.round(v * 1000) } });
+        const fol = z.follow ?? {}, fade = z.fade ?? {}, lx = z.lux ?? {}, hd = z.hold ?? {}, dm = z.dimmer ?? {}, wk = z.wake ?? {};
+        const offSt = fol.off_states ?? [];
+        const time = (label, val, key) => html`<label class="field">${label}
+            <input type="time" .value=${val} @change=${(e) => this._patch({ wake: { [key]: e.target.value } })}></label>`;
         return html`
             <div class="tune">
                 <label class="check"><input type="checkbox" .checked=${z.enabled}
                     @change=${(e) => this._patch({ enabled: e.target.checked })}> ${t("panel.tune.enabled")}</label>
                 <div class="grid2">
-                    ${this._num(t("panel.tune.on_delay"), sec(ep.on_ms), "s", (v) => this._patch({ entprellen: { on_ms: Math.round(v * 1000) } }),
-                        { step: 0.1, hint: t("panel.tune.on_delay_hint") })}
-                    ${this._num(t("panel.tune.off_delay"), sec(ep.off_ms), "s", (v) => this._patch({ entprellen: { off_ms: Math.round(v * 1000) } }),
-                        { hint: t("panel.tune.off_delay_hint") })}
-                    ${this._num(t("panel.tune.sleep_off"), sec(ep.sleep_off_ms), "s", (v) => this._patch({ entprellen: { sleep_off_ms: Math.round(v * 1000) } }),
-                        { hint: t("panel.tune.sleep_off_hint") })}
-                    ${this._num(t("panel.tune.handoff_off"), sec(ep.handoff_off_ms), "s", (v) => this._patch({ entprellen: { handoff_off_ms: Math.round(v * 1000) } }),
-                        { hint: t("panel.tune.handoff_off_hint") })}
-                    ${z.ticket?.enabled ? this._num(t("panel.tune.ticket_time"), z.ticket.time ?? 30, "s", (v) => this._patch({ ticket: { time: v } })) : ""}
-                    ${(tr.neighbors ?? []).length ? html`
-                        ${this._num(t("panel.tune.neighbor_ticket"), tr.ticket_s ?? 30, "s", (v) => this._patch({ transfer: { ticket_s: v } }),
-                            { hint: t("panel.tune.neighbor_ticket_hint") })}
-                        ${this._num(t("panel.tune.prepare"), tr.prepare_pct ?? 0, "%", (v) => this._patch({ transfer: { prepare_pct: v } }),
-                            { hint: t("panel.tune.prepare_hint") })}` : ""}
+                    ${this._num(t("panel.tune.on_delay"), sec(ep.on_ms), "s", ms("on_ms"), { step: 0.1, hint: t("panel.tune.on_delay_hint") })}
+                    ${this._num(t("panel.tune.off_delay"), sec(ep.off_ms), "s", ms("off_ms"), { hint: t("panel.tune.off_delay_hint") })}
                 </div>
+
+                ${on("extra_times") ? this._sec("extra_times", t("feature.extra_times.name"), t("feature.extra_times.help"), html`<div class="grid2">
+                    ${this._num(t("panel.tune.sleep_off"), sec(ep.sleep_off_ms), "s", ms("sleep_off_ms"), { hint: t("panel.tune.sleep_off_hint") })}
+                    ${this._num(t("panel.tune.handoff_off"), sec(ep.handoff_off_ms), "s", ms("handoff_off_ms"), { hint: t("panel.tune.handoff_off_hint") })}
+                </div>`) : ""}
+
+                ${room && on("fade") ? this._sec("fade", t("feature.fade.name"), t("editor.fade.hint"), html`<div class="grid2">
+                    ${this._range(t("editor.fade.brightness"), fade.pct ?? 40, 5, 90, 5, "%", (v) => this._patch({ fade: { pct: v } }))}
+                </div>`) : ""}
+
+                ${room && on("follow") ? this._sec("follow", t("feature.follow.name"), t("editor.follow.hint"), html`
+                    <div class="grid2">
+                        ${this._range(t("editor.follow.far"), fol.min_pct ?? 30, 0, 100, 5, "%", (v) => this._patch({ follow: { min_pct: v } }), t("editor.follow.far_hint"))}
+                        ${this._range(t("editor.follow.radius"), fol.radius ?? 450, 100, 1200, 50, "px", (v) => this._patch({ follow: { radius: v } }), t("editor.follow.radius_hint"))}
+                    </div>
+                    <div class="field">${t("editor.follow.states")}
+                        <div class="checks">${(this.states ?? []).filter((s) => !["off", "nothome"].includes(s.id)).map((s) => html`
+                            <label class="check"><input type="checkbox" .checked=${!offSt.includes(s.id)}
+                                @change=${(e) => this._patch({ follow: { off_states: e.target.checked
+                                    ? offSt.filter((x) => x !== s.id) : [...offSt, s.id] } })}>${s.label ?? s.id}</label>`)}</div>
+                        <span class="hint">${t("editor.follow.states_hint")}</span>
+                    </div>`) : ""}
+
+                ${room && on("dimmer") ? this._sec("dimmer", t("feature.dimmer.name"), t("editor.dimmer.hint"), html`<div class="grid2">
+                    ${this._range(t("editor.dimmer.step"), dm.step ?? 10, 2, 25, 1, "%", (v) => this._patch({ dimmer: { step: v } }))}
+                    ${this._range(t("editor.dimmer.memory"), dm.memory_min ?? 30, 0, 120, 5, "min", (v) => this._patch({ dimmer: { memory_min: v } }), t("editor.dimmer.memory_hint"))}
+                </div>`) : ""}
+
+                ${room && on("hold") ? this._sec("hold", t("feature.hold.name"), t("editor.hold.hint"), html`<div class="grid2">
+                    ${this._num(t("editor.hold.on_above"), hd.on_above ?? 70, "%", (v) => this._patch({ hold: { on_above: v } }))}
+                    ${this._num(t("editor.hold.off_below"), hd.off_below ?? 63, "%", (v) => this._patch({ hold: { off_below: v } }))}
+                    ${this._num(t("editor.hold.max"), hd.max_min ?? 120, "min", (v) => this._patch({ hold: { max_min: v } }), { step: 5 })}
+                </div>`) : ""}
+
+                ${room && on("wake") ? this._sec("wake", t("feature.wake.name"), t("editor.wake.hint", { event: "sbl_wake" }), html`<div class="grid2">
+                    ${time(t("editor.wake.start"), wk.start ?? "04:30", "start")}
+                    ${time(t("editor.wake.end"), wk.end ?? "05:00", "end")}
+                </div>`) : ""}
+
+                ${on("lux") ? this._sec("lux", t("feature.lux.name"), t("editor.lux.hint", { max: lx.max ?? 30 }), html`<div class="grid2">
+                    ${this._num(t("editor.lux.below"), lx.max ?? 30, "lx", (v) => this._patch({ lux: { max: v } }))}
+                </div>`) : ""}
+
+                ${on("ticket") ? this._sec("ticket", t("feature.ticket.name"), t("editor.ticket.hint"), html`<div class="grid2">
+                    ${this._num(t("panel.tune.ticket_time"), z.ticket?.time ?? 30, "s", (v) => this._patch({ ticket: { time: v } }))}
+                </div>`) : ""}
+
+                ${on("neighbors") && (tr.neighbors ?? []).length ? this._sec("neighbors", t("feature.neighbors.name"), t("editor.neighbors.hint"), html`<div class="grid2">
+                    ${this._num(t("panel.tune.neighbor_ticket"), tr.ticket_s ?? 30, "s", (v) => this._patch({ transfer: { ticket_s: v } }), { hint: t("panel.tune.neighbor_ticket_hint") })}
+                    ${this._num(t("panel.tune.prepare"), tr.prepare_pct ?? 0, "%", (v) => this._patch({ transfer: { prepare_pct: v } }), { hint: t("panel.tune.prepare_hint") })}
+                </div>`) : ""}
+
                 <div class="hint">${t("panel.tune.hint")}</div>
             </div>`;
+    }
+
+    _range(label, value, min, max, step, unit, onSave, hint = "") {
+        // Anzeige folgt dem Schieber sofort, gespeichert wird erst beim Loslassen.
+        return html`
+            <label class="field">${label}
+                <div class="numrow">
+                    <input type="range" min=${min} max=${max} step=${step} .value=${String(value)}
+                        @input=${(e) => { e.target.nextElementSibling.textContent = `${e.target.value} ${unit}`; }}
+                        @change=${(e) => onSave(Number(e.target.value))}>
+                    <span class="unit">${value} ${unit}</span>
+                </div>
+                ${hint ? html`<span class="hint">${hint}</span>` : ""}
+            </label>`;
     }
 
     _renderLog() {
@@ -1105,6 +1187,16 @@ class SblZonePanel extends LitElement {
         .actions .btn { flex-direction: column; gap: 2px; min-height: 56px; font-size: 12px; padding: 4px; }
         .hint { margin-top: 8px; }
         .tune { display: flex; flex-direction: column; gap: 12px; }
+        .tune-sec { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--divider-color, #e0e0e0); padding-top: 12px; }
+        .tune-head { font-weight: 600; font-size: 1.05em; display: flex; align-items: center; gap: 8px; }
+        .qbtn { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--divider-color, #ccc); background: none;
+                color: var(--sbl-muted); font-weight: 700; font-size: 13px; cursor: pointer; padding: 0; line-height: 1; }
+        .qbtn.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+        .qhelp { font-size: 13px; line-height: 1.45; color: var(--primary-text-color); padding: 10px 12px; border-radius: 10px;
+                 background: color-mix(in srgb, var(--primary-color) 8%, transparent); }
+        .tune-sec div.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--sbl-muted); }
+        .tune-sec .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0; }
+        .tune-sec input[type=range] { flex: 1; min-width: 0; }
         .numrow { display: flex; align-items: center; gap: 6px; }
         .unit { color: var(--sbl-muted); min-width: 18px; }
         .log { display: flex; flex-direction: column; gap: 2px; }

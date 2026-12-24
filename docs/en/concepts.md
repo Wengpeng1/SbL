@@ -9,10 +9,10 @@ This page explains the building blocks of SbL and how they work together. The la
 
 | Term | In one sentence |
 |---|---|
-| Zone | A room, a part of a room (sub-zone) or a door (transition) that SbL controls. |
+| Zone | A room, a part of a room (sub-zone) or a door that SbL controls. |
 | Room | The normal zone type: has sensors, lamps and scenes. |
 | Sub-zone | A spot inside a room (couch, table). Changes only some lamps of its room while occupied. |
-| Transition (door) | A doorway. Entering it gives the neighbouring zones a ticket and can light them dimmed in advance. |
+| Door | A doorway (also a passage or stairs). Entering it gives the neighbouring zones a ticket and can light them dimmed in advance. |
 | Ticket | Short permission for a zone to turn on. Needed only by zones with **Only turn on with a ticket**. |
 | Prepare | Neighbouring rooms are lit dimmed as soon as you enter a door. |
 | Handover | When a neighbouring room turns on via a door, the room you left turns off faster. |
@@ -34,8 +34,8 @@ Every zone has one of three types (zone editor → **General**):
 - **Room** – the normal case. A room can be linked to a Home Assistant area; its lamps then come
   from exactly that area (**Home Assistant area**).
 - **Sub-zone** – lies in a room (**Belongs to room**). See [Sub-zones](#sub-zones).
-- **Transition (door)** – a doorway with its own presence sensor. See
-  [Transitions, doors and tickets](#transitions-doors-and-tickets).
+- **Door** – a doorway with its own presence sensor; with the feature **Own light** it can have
+  lamps of its own. See [Doors and tickets](#doors-and-tickets).
 
 Rooms and sub-zones get their own Home Assistant device with entities
 ([Entities and services](entities-and-services.md)). Doors do not.
@@ -122,9 +122,9 @@ Sub-zones follow the house state, time window and light sensor of their room.
 
 When you save scenes of a sub-zone in the panel, only what differs from the room's scene is saved.
 
-## Transitions (doors) and tickets
+## Doors and tickets
 
-A transition is a door or passage with its own presence sensor. In the zone editor tab
+A door is a doorway, passage or stairs with its own presence sensor. In the zone editor tab
 **Neighbors** you tick which zones get a ticket when it is entered (a door usually connects two
 rooms).
 

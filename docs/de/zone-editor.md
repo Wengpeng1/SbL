@@ -14,7 +14,6 @@ Die Standardwerte unten stammen aus `const.py` (`default_zone` und `DEFAULT_SETT
 und aus `frontend/pages/page-zone-editor.js`. Die Zeiten einer neuen Zone kommen aus
 **Einstellungen → Karte & Standards → Standardwerte für neue Zonen**.
 
-<!-- Screenshot: Zonen-Editor, Reiter Allgemein -->
 
 ## Reiter Allgemein
 
@@ -25,9 +24,8 @@ und aus `frontend/pages/page-zone-editor.js`. Die Zeiten einer neuen Zone kommen
 | **Home-Assistant-Bereich** | Nur bei Räumen. Die Lampen des Raums kommen aus genau diesem Bereich. Bereiche, die schon ein anderer Raum nutzt, sind markiert („schon Raum …“). Hast du nie einen gewählt, rät SbL den Bereich über den Namen („Bisher über den Namen erkannt. Mit dem Speichern wird der Bereich fest eingetragen.“). | – |
 | **Name** | Name auf der Karte, im Panel und im Gerätenamen (`SbL <Name>`). Beim ersten Speichern entsteht daraus die Zonen-id. | Pflicht |
 | **Symbol (mdi:…)** | Material-Design-Symbol der Zonen-Karte. | `mdi:texture-box`; Türen `mdi:door`; Unterzonen `mdi:sofa-single-outline` |
-| **Raum** / **Übergang (Tür)** / **Unterzone** | Zonentyp, siehe [Grundbegriffe → Zonen](concepts.md#zonen). | Raum |
+| **Raum** / **Tür** / **Unterzone** | Zonentyp, siehe [Grundbegriffe → Zonen](concepts.md#zonen). | Raum |
 | **Gehört zu Raum** | Nur bei Unterzonen: der Raum, in dem sie liegt. | – |
-| **Tür hat eigene Lampen** | Nur bei Türen ohne Lampen: blendet Szenen, Zeitfenster und Lichtsensor ein, damit die Tür eigene Lichter bekommen kann. | ausgeblendet |
 
 ### Aus dem Bereich übernehmen
 
@@ -60,7 +58,7 @@ Danach ist alles einzeln änderbar; angelegt wird die Zone erst mit **Speichern*
 | **Ticket-Dauer** | So lange dürfen die Nachbarn nach dem Betreten einschalten. | 20 s bei neuen Türen |
 | **Vorbereiten auf** | Helligkeit zum Vorschalten der Nachbarn; 0 = aus. | 30 % bei neuen Türen |
 
-> Wählst du bei einer neuen Zone den Typ **Übergang (Tür)**, setzt der Editor Ticket-Dauer 20 s und
+> Wählst du bei einer neuen Zone den Typ **Tür**, setzt der Editor Ticket-Dauer 20 s und
 > Vorbereiten 30 % – unabhängig von den Standardwerten in den Einstellungen.
 
 ### Präsenz-Sensoren
@@ -78,6 +76,35 @@ Mehrfachziel-Verfolgung ein.
 | Feld | Was es tut | Standard |
 |---|---|---|
 | **Eigene Zustands-Entity (leer = global: …)** | Eine eigene Zustands-Entity nur für diese Zone (`input_text`, `input_select`, `select`). Nur nötig, wenn diese Zone einen eigenen Zustand hat, z. B. ein Kinderzimmer, das schon schläft. | leer = global |
+
+### Funktionen
+
+Schalte nur ein, was diese Zone braucht. Eine ausgeschaltete Funktion blendet ihre Felder aus und
+wirkt nicht; eingeschaltete Funktionen bekommen ihre Einstellungen im Reiter **Verhalten**
+(Nachbarn: eigener Reiter) und stehen vorne im Tab **Einstellen** des Zonen-Panels – jeweils mit
+**?** für die Erklärung.
+
+![Funktionen im Zonen-Editor](../screenshot-zone.png)
+
+| Funktion | Was sie tut |
+|---|---|
+| **Licht wandert mit** | Lampen in deiner Nähe leuchten voll, entfernte werden gedimmt. |
+| **Ausklingen** | Wird der Raum leer, erst gedimmt, dann nach der Ausschaltverzögerung aus. |
+| **Dimm-Knopf** | Ein Drehknopf dimmt alle Lichter im Raum gemeinsam. |
+| **Anlassen bei Luftfeuchtigkeit** | Lüfter oder Lampe bleibt an, solange es feucht ist. |
+| **Wecklicht** | Sonnenaufgang vor dem Wecken. |
+| **Lichtsensor** | Auch außerhalb des Zeitfensters an, wenn es im Raum dunkel ist. |
+| **Ticket** | Schaltet nur ein, wenn vorher eine Tür betreten wurde – gegen Fehlschaltungen. |
+| **Eigene Ausschaltzeiten (Schlafen, Raumwechsel)** | Ohne: Es gilt immer die normale Ausschaltverzögerung. |
+| **Nachbarn** | Beim Betreten bekommen Nachbarräume ein Ticket und gehen gedimmt vor. Bei Türen immer an. |
+| **Eigener Haus-Zustand** | Diese Zone folgt einer eigenen Zustands-Entity (z. B. Kinderzimmer schläft schon). |
+| **Eigenes Licht** | Nur bei Türen: Die Tür hat eigene Lampen (z. B. Flurlicht). Dann gibt es Szenen, Zeitfenster und Lichtsensor. Ausschalten entfernt die Lampen aus den Szenen der Tür (nach Rückfrage). |
+
+Unterzonen haben keine eigenen Funktionen: Sie übernehmen Zeitfenster, Funktionen und
+Haus-Zustand vom Raum. Zonen aus älteren Versionen werden automatisch übernommen – was schon
+benutzt wurde, ist eingeschaltet, am Verhalten ändert sich nichts.
+
+Tipps zum Nachstellen: [Einstellungen optimieren](tuning.md).
 
 ## Reiter Verhalten
 

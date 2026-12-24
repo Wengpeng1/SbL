@@ -156,6 +156,36 @@ def normalize_zone(zone: dict, settings: dict | None = None) -> dict:
     if z["parent"] == z["id"]:
         z["parent"] = ""
     z["transfer"]["neighbors"] = [n for n in z["transfer"].get("neighbors", []) if n and n != z["id"]]
+
+    # Zusatzfunktionen ohne eigenen Schalter (die übrigen haben „enabled“ im eigenen Block).
+    # Fehlt der Block (Dateien vor 0.3), gilt: an, wenn schon benutzt – am Verhalten ändert sich nichts.
+    ep = z["entprellen"]
+    has_lamps = any((st or {}).get("lights") for st in (z.get("states") or {}).values())
+    raw_feat = (zone or {}).get("features")
+    if isinstance(raw_feat, dict):
+        feat = dict(raw_feat)
+        feat.setdefault("own_light", has_lamps)
+    else:
+        feat = {
+            "neighbors": bool(z["transfer"]["neighbors"]),
+            "extra_times": ep.get("sleep_off_ms") != ep.get("off_ms") or ep.get("handoff_off_ms") != ep.get("off_ms"),
+            "own_state": bool(z.get("state_entity")),
+            "own_light": has_lamps,
+        }
+    z["features"] = {k: bool(feat.get(k)) for k in ("neighbors", "extra_times", "own_state", "own_light")}
+    f = z["features"]
+    if z["type"] == "transfer":
+        f["neighbors"] = True                      # eine Tür ohne Nachbarn ergibt keinen Sinn
+        if not f["own_light"]:                     # Tür ohne Lampen: Zeiten und Zustand spielen keine Rolle
+            f["extra_times"] = f["own_state"] = False
+    else:
+        f["own_light"] = False                     # nur für Türen; Räume haben immer Licht
+    if z["type"] == "sub":                         # Unterzonen übernehmen das vom Raum
+        f["neighbors"] = f["extra_times"] = f["own_state"] = False
+    if not f["extra_times"]:
+        ep["sleep_off_ms"] = ep["handoff_off_ms"] = ep["off_ms"]   # aus = überall die normale Ausschaltzeit
+    if not f["own_state"]:
+        z["state_entity"] = ""
     dash = z.get("dashboard", {}) or {}
     pos = dash.get("position") or {"x": 40, "y": 40}
     z["dashboard"] = {"position": {"x": round(float(pos.get("x", 40))), "y": round(float(pos.get("y", 40)))}}

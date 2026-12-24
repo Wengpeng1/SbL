@@ -21,7 +21,7 @@ Schau dir den Grund im Reiter **Live** an:
 | **Von Hand ausgeschaltet – wartet, bis die Zone leer ist** | Jemand hat die Lampen ausgeschaltet. Die Zone bleibt aus, bis sie für die Ausschaltverzögerung leer war. Abschalten kannst du das unter Einstellungen → Allgemein (**Von Hand ausgeschaltet → Zone pausiert, bis sie leer ist**), oder du drückst **Reset**. |
 | **SbL global pausiert** / **Zone ausgeschaltet** | Der Schalter oben zeigt **pausiert**, oder **Automatik für diese Zone** ist aus (Panel → **Einstellen**). |
 | **… ist aus – wartet auf den Raum** | Eine Unterzone ergänzt nur ihren Raum. Der Raum selbst muss erst leuchten. |
-| **Belegt – Übergang gibt Ticket an die Nachbarn** | Das ist eine Tür ohne Lampen – alles richtig. |
+| **Belegt – Tür gibt Ticket an die Nachbarn** | Das ist eine Tür ohne Lampen – alles richtig. |
 | **Einschaltverzögerung … s** | Die Einschaltverzögerung läuft. Stell sie kürzer, wenn es dir zu langsam ist. |
 | Zeile **Sensoren** zeigt **leer**, obwohl du da bist | Der Sensor erkennt dich nicht. Prüf ihn in Home Assistant. Bei Zähl-Sensoren prüf **belegt ab**. Nicht erreichbare Sensoren werden übergangen. |
 

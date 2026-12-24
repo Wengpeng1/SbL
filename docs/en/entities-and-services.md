@@ -16,7 +16,7 @@ The device **SbL – Sensor Based Lighting** holds two entities:
 ### Per zone
 
 Every **room** and **sub-zone** gets a device **SbL &lt;zone name&gt;** with these entities. Doors
-(transitions) get no device and no entities.
+get no device and no entities.
 
 The entity names are currently fixed German words (independent of the language setting). Home
 Assistant builds the entity ids from the device name and the entity name, so for a zone *Kitchen*

@@ -30,7 +30,6 @@ class PageZoneEditor extends LitElement {
         if (changed.has("zone") && (!this._z || this.zone?.id !== this._z.id)) {
             this._z = this.zone ? clone(this.zone) : this._newZone();
             this._dirty = false;
-            this._doorLamps = false;
         }
     }
 
@@ -39,7 +38,8 @@ class PageZoneEditor extends LitElement {
         const pos = { x: 40 + ((this.zones?.length ?? 0) % 5) * 190, y: 40 + Math.floor((this.zones?.length ?? 0) / 5) * 110 };
         return {
             id: "", name: "", icon: "mdi:texture-box", type: "room", enabled: true, sensors: [], state_entity: "",
-            entprellen: { on_ms: d.on_ms ?? 0, off_ms: d.off_ms ?? 60000, sleep_off_ms: d.sleep_off_ms ?? 300000, handoff_off_ms: d.handoff_off_ms ?? 10000 },
+            entprellen: { on_ms: d.on_ms ?? 0, off_ms: d.off_ms ?? 60000, sleep_off_ms: d.off_ms ?? 60000, handoff_off_ms: d.off_ms ?? 60000 },
+            features: { neighbors: false, extra_times: false, own_state: false },
             ticket: { enabled: false, entity: "", time: d.ticket_s ?? 30 },
             transfer: { neighbors: [], ticket_s: d.ticket_s ?? 30, prepare_pct: d.prepare_pct ?? 15 },
             time_range: { day_mode: false },
@@ -193,8 +193,7 @@ class PageZoneEditor extends LitElement {
         return html`
             <div class="card">
                 <h3>${t("editor.hold.title")}</h3>
-                <label class="check"><input type="checkbox" .checked=${!!h.enabled} @change=${(e) => this._set("hold.enabled", e.target.checked)}>
-                    ${t("editor.hold.enabled")}</label>
+                <div class="hint" style="margin-top:0">${t("editor.hold.enabled")}</div>
                 ${h.enabled ? html`
                 <label class="field">${t("editor.hold.sensor")} ${this._picker("hold-list", "humidity", h.entity, (v) => this._set("hold.entity", v))}</label>
                 <div class="hint">${t("editor.hold.now", { value: val })}</div>
@@ -242,8 +241,7 @@ class PageZoneEditor extends LitElement {
         return html`
             <div class="card">
                 <h3>${t("editor.wake.title")}</h3>
-                <label class="check"><input type="checkbox" .checked=${!!z.wake?.enabled} @change=${(e) => this._set("wake.enabled", e.target.checked)}>
-                    ${t("editor.wake.enabled")}</label>
+                <div class="feat-name">${t("editor.wake.enabled")}</div>
                 <div class="hint">${hintA}${hintB != null ? html`<code>sbl_wake</code>${hintB}` : ""}</div>
                 ${z.wake?.enabled ? html`
                 <div class="grid2">
@@ -532,8 +530,7 @@ class PageZoneEditor extends LitElement {
     // Tür ohne eigene Lampen: keine Szenen/Zeitfenster/Lichtsensor anzeigen
     _doorNoLamps() {
         const z = this._z;
-        return z?.type === "transfer" && !this._doorLamps
-            && !Object.values(z.states ?? {}).some((st) => Object.keys(st.lights ?? {}).length);
+        return z?.type === "transfer" && !this._featOn(z, "own_light");
     }
 
     _renderImport() {
@@ -582,6 +579,78 @@ class PageZoneEditor extends LitElement {
             <div class="hint" style="margin-bottom:12px">${z.area ? t("editor.area.hint") : cur ? t("editor.area.guessed") : t("editor.area.hint")}</div>`;
     }
 
+    // ── Funktionen (pro Zone an/aus) ─────────────────────────────────────────
+
+    // Reihenfolge = Anzeige. flag: eigener „enabled“-Schalter im Block; sonst features.<id>.
+    _featureList(z) {
+        // Raum: alles. Tür: „Eigenes Licht“, mit Licht dazu Lichtsensor/Zeiten/Zustand. Unterzone: nichts (übernimmt den Raum).
+        const type = z.type ?? "room", room = type === "room", door = type === "transfer";
+        const lit = door && this._featOn(z, "own_light");
+        return [
+            { id: "own_light", show: door },
+            { id: "follow", show: room },
+            { id: "fade", show: room },
+            { id: "dimmer", show: room },
+            { id: "hold", show: room },
+            { id: "wake", show: room },
+            { id: "lux", show: room || lit },
+            { id: "ticket", show: room },
+            { id: "extra_times", show: room || lit },
+            { id: "neighbors", show: room },
+            { id: "own_state", show: room || lit },
+        ].filter((f) => f.show);
+    }
+
+    _featOn(z, id) {
+        if (id === "neighbors" && z.type === "transfer") return true;
+        if (["extra_times", "neighbors", "own_state", "own_light"].includes(id)) return !!z.features?.[id];
+        return !!z[id]?.enabled;
+    }
+
+    _setFeature(id, on) {
+        if (!["extra_times", "neighbors", "own_state", "own_light"].includes(id)) { this._set(`${id}.enabled`, on); return; }
+        if (id === "own_light" && !on) {
+            // Lampen in den Szenen der Tür würden sonst weiter geschaltet – nur nach Rückfrage entfernen
+            const used = Object.values(this._z.states ?? {}).some((st) => Object.keys(st.lights ?? {}).length);
+            if (used && !confirm(t("editor.features.own_light_off_confirm"))) { this.requestUpdate(); return; }
+            const st = clone(this._z.states ?? {});
+            for (const k of Object.keys(st)) st[k].lights = {};
+            this._set("states", st);
+            for (const k of ["extra_times", "own_state"]) if (this._z.features?.[k]) this._setFeature(k, false);
+            this._set("lux.enabled", false);
+        }
+        this._set(`features.${id}`, on);
+        const ep = this._z.entprellen ?? {};
+        if (id === "extra_times") {
+            const d = this.settings?.defaults ?? {};
+            // an: sinnvolle Startwerte, solange beide noch der normalen Zeit entsprechen; aus: überall normale Zeit
+            if (on && ep.sleep_off_ms === ep.off_ms && ep.handoff_off_ms === ep.off_ms) {
+                this._set("entprellen.sleep_off_ms", Math.max(ep.off_ms, d.sleep_off_ms ?? 300000));
+                this._set("entprellen.handoff_off_ms", Math.min(ep.off_ms, d.handoff_off_ms ?? 10000));
+            } else if (!on) {
+                this._set("entprellen.sleep_off_ms", ep.off_ms);
+                this._set("entprellen.handoff_off_ms", ep.off_ms);
+            }
+        }
+        if (id === "own_state" && !on) this._set("state_entity", "");
+    }
+
+    _renderFeatures() {
+        const z = this._z;
+        if (!this._featureList(z).length) return html`<div class="card"><div class="hint" style="margin-top:0">${t("editor.features.sub_hint")}</div></div>`;
+        return html`
+            <div class="card">
+                <h3>${t("editor.features.title")}</h3>
+                <div class="hint" style="margin-top:0">${t("editor.features.hint")}</div>
+                <div class="feats">${this._featureList(z).map((f) => html`
+                    <label class="feat ${this._featOn(z, f.id) ? "on" : ""}">
+                        <input type="checkbox" .checked=${this._featOn(z, f.id)} @change=${(e) => this._setFeature(f.id, e.target.checked)}>
+                        <div><div class="feat-name">${t(`feature.${f.id}.name`)}</div>
+                        <div class="muted">${t(`feature.${f.id}.short`)}</div></div>
+                    </label>`)}</div>
+            </div>`;
+    }
+
     _renderGeneral() {
         const z = this._z;
         return html`
@@ -612,8 +681,6 @@ class PageZoneEditor extends LitElement {
                     </select></label>
                 <div class="hint">${t("editor.general.sub_hint")}</div>` : ""}
                 <div class="hint">${t("editor.general.transfer_hint")}</div>
-                ${this._doorNoLamps() ? html`<div class="hint">${t("editor.setup.door_no_lamps")}
-                    <button class="btn small" style="margin-top:6px" @click=${() => { this._doorLamps = true; this.requestUpdate(); }}>${t("editor.setup.door_has_lamps")}</button></div>` : ""}
             </div>
             ${this._renderImport()}
             ${this._renderSubSetup()}
@@ -647,16 +714,18 @@ class PageZoneEditor extends LitElement {
                 <div class="hint">${t("editor.sensors.hint")}</div>
             </div>
 
-            <div class="card">
+            ${this._renderFeatures()}
+
+            ${this._featOn(z, "own_state") ? html`<div class="card">
                 <h3>${t("editor.state.title")}</h3>
                 <label class="field">${t("editor.state.entity", { entity: this.settings?.state_entity_id ?? "" })}
                     ${this._picker("state-ent", "state", z.state_entity, (v) => this._set("state_entity", v))}</label>
                 <div class="hint">${t("editor.state.hint")}</div>
-            </div>`;
+            </div>` : ""}`;
     }
 
     _renderBehavior() {
-        const z = this._z, ep = z.entprellen, tr = z.time_range, tk = z.ticket, lx = z.lux;
+        const z = this._z, ft = (id) => this._featOn(z, id), ep = z.entprellen, tr = z.time_range, tk = z.ticket, lx = z.lux;
         const sec = (ms) => Math.round((ms ?? 0) / 100) / 10;
         const num = (label, val, unit, onc, step = 1, hint = "") => html`
             <label class="field">${label}
@@ -669,12 +738,13 @@ class PageZoneEditor extends LitElement {
                 <div class="grid2">
                     ${num(t("editor.times.on_delay"), sec(ep.on_ms), "s", (v) => this._set("entprellen.on_ms", Math.round(v * 1000)), 0.1, t("editor.times.on_delay_hint"))}
                     ${num(t("editor.times.off_delay"), sec(ep.off_ms), "s", (v) => this._set("entprellen.off_ms", Math.round(v * 1000)), 1, t("editor.times.off_delay_hint"))}
+                    ${this._featOn(z, "extra_times") ? html`
                     ${num(t("editor.times.sleep_off"), sec(ep.sleep_off_ms), "s", (v) => this._set("entprellen.sleep_off_ms", Math.round(v * 1000)), 1, t("editor.times.sleep_off_hint"))}
-                    ${num(t("editor.times.handoff_off"), sec(ep.handoff_off_ms), "s", (v) => this._set("entprellen.handoff_off_ms", Math.round(v * 1000)), 1, t("editor.times.handoff_off_hint"))}
+                    ${num(t("editor.times.handoff_off"), sec(ep.handoff_off_ms), "s", (v) => this._set("entprellen.handoff_off_ms", Math.round(v * 1000)), 1, t("editor.times.handoff_off_hint"))}` : ""}
                 </div>
             </div>
 
-            ${this._doorNoLamps() ? "" : html`<div class="card">
+            ${this._doorNoLamps() || z.type === "sub" ? "" : html`<div class="card">
                 <h3>${t("editor.window.title")}</h3>
                 <div class="seg">
                     <button class=${!tr?.day_mode ? "on" : ""} @click=${() => this._set("time_range.day_mode", false)}>${t("editor.window.global")}</button>
@@ -683,11 +753,10 @@ class PageZoneEditor extends LitElement {
                 <div class="hint">${tr?.day_mode ? t("editor.window.always_hint") : t("editor.window.global_hint")}</div>
             </div>`}
 
-            ${!tr?.day_mode && !this._doorNoLamps() ? html`
+            ${ft("lux") && !this._doorNoLamps() && z.type !== "sub" ? html`
             <div class="card">
                 <h3>${t("editor.lux.title")}</h3>
-                <label class="check"><input type="checkbox" .checked=${lx.enabled} @change=${(e) => this._set("lux.enabled", e.target.checked)}>
-                    ${t("editor.lux.enabled")}</label>
+                ${tr?.day_mode ? html`<div class="hint">${t("editor.lux.day_mode")}</div>` : ""}
                 ${lx.enabled && lx.from_zone ? html`<div class="hint">${t("editor.lux.shared", { zone: (this.zones ?? []).find((o) => o.id === lx.from_zone)?.name ?? lx.from_zone })}</div>` : ""}
                 ${lx.enabled ? html`<div class="grid2">
                     ${lx.from_zone ? "" : html`<label class="field">${t("editor.lux.sensor")} ${this._picker("lux-list", "illuminance", lx.entity, (v) => this._set("lux.entity", v))}</label>`}
@@ -697,14 +766,13 @@ class PageZoneEditor extends LitElement {
                 ${lx.enabled && lx.entity ? html`<div class="hint">${t("editor.lux.now", { value: this.hass.states[lx.entity]?.state ?? "–" })}</div>` : ""}
             </div>` : ""}
 
-            ${(z.type ?? "room") === "room" ? this._renderHold(z) : ""}
+            ${(z.type ?? "room") === "room" && ft("hold") ? this._renderHold(z) : ""}
 
             ${(z.type ?? "room") === "room" ? html`
-            <div class="card">
+            ${ft("follow") || ft("fade") ? html`<div class="card">
                 <h3>${t("editor.follow.title")}</h3>
-                <label class="check"><input type="checkbox" .checked=${!!z.follow?.enabled} @change=${(e) => this._set("follow.enabled", e.target.checked)}>
-                    ${t("editor.follow.enabled")}</label>
-                <div class="hint">${t("editor.follow.hint")}</div>
+                ${z.follow?.enabled ? html`<div class="feat-name">${t("editor.follow.enabled")}</div>
+                <div class="hint" style="margin-top:0">${t("editor.follow.hint")}</div>` : ""}
                 ${z.follow?.enabled ? html`<div class="grid2">
                     <label class="field">${t("editor.follow.far")}
                         <div class="row nowrap"><input type="range" min="0" max="100" step="5" .value=${String(z.follow.min_pct ?? 30)}
@@ -722,19 +790,17 @@ class PageZoneEditor extends LitElement {
                                     : [...(z.follow.off_states ?? []), s.id])}>${s.label ?? s.id}</label>`)}</div>
                         <span class="hint">${t("editor.follow.states_hint")}</span></div>
                 </div>` : ""}
-                <label class="check" style="margin-top:10px"><input type="checkbox" .checked=${!!z.fade?.enabled} @change=${(e) => this._set("fade.enabled", e.target.checked)}>
-                    ${t("editor.fade.enabled")}</label>
-                <div class="hint">${t("editor.fade.hint")}</div>
+                ${z.fade?.enabled ? html`<div class="feat-name" style="margin-top:10px">${t("editor.fade.enabled")}</div>
+                <div class="hint" style="margin-top:0">${t("editor.fade.hint")}</div>` : ""}
                 ${z.fade?.enabled ? html`
                     <label class="field">${t("editor.fade.brightness")}
                         <div class="row nowrap"><input type="range" min="5" max="90" step="5" .value=${String(z.fade.pct ?? 40)}
                             @input=${(e) => this._set("fade.pct", Number(e.target.value))}><span class="unit">${z.fade.pct ?? 40} %</span></div></label>` : ""}
-            </div>
+            </div>` : ""}
 
-            <div class="card">
+            ${ft("dimmer") ? html`<div class="card">
                 <h3>${t("editor.dimmer.title")}</h3>
-                <label class="check"><input type="checkbox" .checked=${!!z.dimmer?.enabled} @change=${(e) => this._set("dimmer.enabled", e.target.checked)}>
-                    ${t("editor.dimmer.enabled")}</label>
+                <div class="hint" style="margin-top:0">${t("editor.dimmer.enabled")}</div>
                 <div class="hint">${t("editor.dimmer.hint")}</div>
                 ${z.dimmer?.enabled ? html`
                     <label class="field">${t("editor.dimmer.button")}
@@ -749,20 +815,19 @@ class PageZoneEditor extends LitElement {
                             @input=${(e) => this._set("dimmer.memory_min", Number(e.target.value))}><span class="unit">${z.dimmer.memory_min ?? 30} min</span></div>
                         <span class="hint">${t("editor.dimmer.memory_hint")}</span></label>
                     </div>` : ""}
-            </div>
-            ${this._renderWake(z)}` : ""}
+            </div>` : ""}
+            ${ft("wake") ? this._renderWake(z) : ""}` : ""}
 
-            <div class="card">
+            ${ft("ticket") && (z.type ?? "room") === "room" ? html`<div class="card">
                 <h3>${t("editor.ticket.title")}</h3>
-                <label class="check"><input type="checkbox" .checked=${tk.enabled} @change=${(e) => this._set("ticket.enabled", e.target.checked)}>
-                    ${t("editor.ticket.enabled")}</label>
+                <div class="hint" style="margin-top:0">${t("editor.ticket.enabled")}</div>
                 <div class="hint">${t("editor.ticket.hint")}</div>
                 ${tk.enabled ? html`<div class="grid2">
                     <label class="field">${t("editor.ticket.giver")}
                         ${this._picker("ticket-list", "ticket", tk.entity, (v) => this._set("ticket.entity", v))}</label>
                     ${num(t("editor.ticket.giver_duration"), tk.time, "s", (v) => this._set("ticket.time", v))}
                 </div>` : ""}
-            </div>`;
+            </div>` : ""}`;
     }
 
     _renderNeighbors() {
@@ -899,8 +964,8 @@ class PageZoneEditor extends LitElement {
         if (!this._z) return html``;
         const tabs = [["general", t("editor.tab.general"), "mdi:cog-outline"], ["behavior", t("editor.tab.behavior"), "mdi:timer-cog-outline"],
                       ["neighbors", t("editor.tab.neighbors"), "mdi:transit-connection-variant"], ["scenes", t("editor.tab.scenes"), "mdi:palette-outline"]]
-            .filter(([k]) => k !== "scenes" || !this._doorNoLamps());
-        if (this._tab === "scenes" && this._doorNoLamps()) this._tab = "general";
+            .filter(([k]) => (k !== "scenes" || !this._doorNoLamps()) && (k !== "neighbors" || (this._z.type !== "sub" && this._featOn(this._z, "neighbors"))));
+        if (!tabs.some(([k]) => k === this._tab)) this._tab = "general";
         return html`
             <div class="wrap">
                 <div class="top">
@@ -932,6 +997,12 @@ class PageZoneEditor extends LitElement {
         .top { padding: 10px 12px 0; border-bottom: 1px solid var(--sbl-line); background: var(--sbl-header); }
         .ttl { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
         .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+        .feats { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+        .feat { display: flex; align-items: flex-start; gap: 12px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+                border: 1px solid var(--divider-color, #e0e0e0); }
+        .feat.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 8%, transparent); }
+        .feat input { margin-top: 3px; width: 20px; height: 20px; flex: none; }
+        .feat-name { font-weight: 600; font-size: 14px; color: var(--primary-text-color); }
         .tab { flex: 1; min-width: 84px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 8px;
                border: none; background: none; color: var(--sbl-muted); border-bottom: 3px solid transparent; cursor: pointer; font-size: 12px; }
         .tab.on { color: #fff; border-bottom-color: var(--sbl-accent); }

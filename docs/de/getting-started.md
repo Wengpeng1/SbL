@@ -107,6 +107,6 @@ Mach das für jeden Zustand, den du nutzt. Ein Zustand ohne eigene Szene nimmt e
 ## Wie geht's weiter?
 
 - Leg **Türen** zwischen den Räumen an, damit das Licht mitwandert:
-  [Grundbegriffe → Türen und Tickets](concepts.md#übergänge-türen-und-tickets).
+  [Grundbegriffe → Türen und Tickets](concepts.md#türen-und-tickets).
 - Lade einen Grundriss hoch: [Panel und Karte](panel-and-map.md#grundriss).
 - Verbinde deine eigene Zustands-Entity: [Einstellungen → Allgemein](settings.md#allgemein).

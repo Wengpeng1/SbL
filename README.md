@@ -13,10 +13,9 @@ and state. SbL comes with its own dashboard panel with a floor plan.
 ![Floor plan view](docs/map.png)
 *Floor plan view: live presence, lights and zones*
 
-<!-- TODO: screenshots -->
-| Zone editor | Settings |
+| Zone editor: features | Zone panel: quick settings |
 |---|---|
-| ![Zone editor](docs/screenshot-zone.png) | ![Settings](docs/screenshot-settings.png) |
+| ![Zone editor](docs/screenshot-zone.png) | ![Zone settings](docs/screenshot-tune.png) |
 
 ## Features
 
@@ -30,10 +29,16 @@ and state. SbL comes with its own dashboard panel with a floor plan.
   the panel either sets that entity directly or only fires the event `sbl_status_request`
   (`status`, `user`) for your own automation.
 - **Profiles** – other scenes while a trigger applies (e.g. a person or guest mode is on).
-- **Transitions and tickets** – doorways hand over to neighbouring rooms and pre-switch their light
-  dimmed; rooms that need a ticket only turn on after a transition.
-- **Light sensor and time window** – switch only when it is dark enough, or always (e.g. rooms
-  without windows).
+- **Features per zone** – switch on only what a zone needs (light follows you, fade out, dimmer
+  knob, humidity hold, wake-up light, light sensor, ticket, own off times, neighbors, own house
+  state); switched-off features hide their fields. Switched-on features appear up front in the
+  zone's **Settings** tab with a **?** explanation each, for quick tuning.
+- **Doors and tickets** – doors (also passages or stairs) hand over to neighbouring rooms and
+  pre-light them dimmed; rooms that need a ticket only turn on after a door was entered. A door
+  can have lamps of its own (*Own light*). Sub-zones take time window, features and house state
+  from their room.
+- **Time window and light sensor** – one time window for all rooms (fixed or by sun); per room
+  *always switch* or time window plus an optional light sensor (shareable between rooms).
 - **Soft off** – the light dims down when a room becomes empty and comes back if you return.
 - **Hold** – keep a room on while a sensor is above a threshold (e.g. a fan on the light switch).
 - **Wake-up light** – with calendar based skipping (e.g. holidays).
@@ -50,6 +55,7 @@ and state. SbL comes with its own dashboard panel with a floor plan.
   settings, panel and map, entities and services, FAQ.
 - 🇩🇪 [Deutsche Dokumentation](docs/de/README.md) – erste Schritte, Grundbegriffe, Zonen-Editor,
   Einstellungen, Panel und Karte, Entities und Dienste, FAQ.
+- Tuning a zone: [Tuning your settings](docs/en/tuning.md) · [Einstellungen optimieren](docs/de/tuning.md)
 
 ## Installation
 

@@ -9,10 +9,10 @@ Diese Seite erklärt die Bausteine von SbL und wie sie zusammenspielen. Der letz
 
 | Begriff | In einem Satz |
 |---|---|
-| Zone | Ein Raum, ein Teil eines Raums (Unterzone) oder eine Tür (Übergang), den SbL steuert. |
+| Zone | Ein Raum, ein Teil eines Raums (Unterzone) oder eine Tür, den SbL steuert. |
 | Raum | Der normale Zonentyp: hat Sensoren, Lampen und Szenen. |
 | Unterzone | Ein Platz im Raum (Couch, Tisch). Ändert nur einige Lampen ihres Raums, solange sie belegt ist. |
-| Übergang (Tür) | Ein Türbereich. Wer ihn betritt, gibt den Nachbarzonen ein Ticket und kann sie gedimmt vorschalten. |
+| Tür | Ein Türbereich (auch Durchgang oder Treppe). Wer ihn betritt, gibt den Nachbarzonen ein Ticket und kann sie gedimmt vorschalten. |
 | Ticket | Kurze Erlaubnis für eine Zone, einzuschalten. Nur nötig bei **Nur mit Ticket einschalten**. |
 | Vorbereiten | Nachbarräume gehen schon gedimmt an, sobald du eine Tür betrittst. |
 | Übergabe | Schaltet ein Nachbarraum über eine Tür ein, geht der Raum, den du verlassen hast, schneller aus. |
@@ -34,8 +34,8 @@ Jede Zone hat einen von drei Typen (Zonen-Editor → **Allgemein**):
 - **Raum** – der Normalfall. Ein Raum kann mit einem Home-Assistant-Bereich verbunden sein; seine
   Lampen kommen dann genau aus diesem Bereich (**Home-Assistant-Bereich**).
 - **Unterzone** – liegt in einem Raum (**Gehört zu Raum**). Siehe [Unterzonen](#unterzonen).
-- **Übergang (Tür)** – ein Türbereich mit eigenem Präsenzmelder. Siehe
-  [Übergänge (Türen) und Tickets](#übergänge-türen-und-tickets).
+- **Tür** – ein Türbereich mit eigenem Präsenzmelder; mit der Funktion **Eigenes Licht** kann sie
+  eigene Lampen haben. Siehe [Türen und Tickets](#türen-und-tickets).
 
 Räume und Unterzonen bekommen ein eigenes Home-Assistant-Gerät mit Entities
 ([Entities und Dienste](entities-and-services.md)). Türen nicht.
@@ -125,9 +125,9 @@ Unterzonen folgen Haus-Zustand, Zeitfenster und Lichtsensor ihres Raums.
 Speicherst du Szenen einer Unterzone im Panel, wird nur gespeichert, was anders ist als in der
 Szene des Raums.
 
-## Übergänge (Türen) und Tickets
+## Türen und Tickets
 
-Ein Übergang ist eine Tür oder ein Durchgang mit eigenem Präsenzmelder. Im Zonen-Editor, Reiter
+Eine Tür ist ein Türbereich, Durchgang oder eine Treppe mit eigenem Präsenzmelder. Im Zonen-Editor, Reiter
 **Nachbarn**, hakst du an, welche Zonen beim Betreten ein Ticket bekommen (meist verbindet eine Tür
 zwei Räume).
 

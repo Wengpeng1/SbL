@@ -102,6 +102,6 @@ Do this for every state you use. A state without its own scene uses a fallback (
 
 ## Next steps
 
-- Add **doors** between rooms so the light walks with you: [Concepts → Doors and tickets](concepts.md#transitions-doors-and-tickets).
+- Add **doors** between rooms so the light walks with you: [Concepts → Doors and tickets](concepts.md#doors-and-tickets).
 - Upload a floor plan: [Panel and map](panel-and-map.md#floor-plan).
 - Connect your own house state entity: [Settings → General](settings.md#general).

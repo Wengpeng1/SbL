@@ -21,7 +21,7 @@ Look at the reason in the **Live** tab:
 | **Turned off by hand – waiting until the zone is empty** | Someone switched the lamps off. The zone stays off until it has been empty for the off delay. Turn this off in Settings → General (**Turned off by hand → zone pauses until it is empty**) or press **Reset**. |
 | **SbL paused globally** / **Zone turned off** | The header toggle shows **paused**, or **Automation for this zone** is off (panel → **Settings**). |
 | **… is off – waiting for the room** | A sub-zone only adds to its room. The room itself must be lit first. |
-| **Occupied – passage gives a ticket to its neighbours** | That is a door without lamps – correct behaviour. |
+| **Occupied – door gives a ticket to its neighbours** | That is a door without lamps – correct behaviour. |
 | **Turn-on delay … s** | The on delay is running. Lower it if it feels slow. |
 | Sensors row shows **empty** although you are there | The sensor does not detect you. Check it in Home Assistant. For counting sensors, check **occupied from**. Unavailable sensors are ignored. |
 

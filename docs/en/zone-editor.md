@@ -14,7 +14,6 @@ Defaults below come from `const.py` (`default_zone` and `DEFAULT_SETTINGS["defau
 `frontend/pages/page-zone-editor.js`. The time defaults of a new zone come from
 **Settings → Map & defaults → Defaults for new zones**.
 
-<!-- screenshot: zone editor, tab General -->
 
 ## Tab General
 
@@ -25,9 +24,8 @@ Defaults below come from `const.py` (`default_zone` and `DEFAULT_SETTINGS["defau
 | **Home Assistant area** | Only for rooms. The room's lamps come from exactly this area. Areas already used by another room are marked "(already room …)". If you never chose one, SbL guesses the area by name ("Detected by name so far. Saving stores the area permanently."). | – |
 | **Name** | Name on the map, in the panel and in the device name (`SbL <name>`). The zone id is created from it on first save. | required |
 | **Icon (mdi:…)** | Material Design icon of the zone card. | `mdi:texture-box`; doors `mdi:door`; sub-zones `mdi:sofa-single-outline` |
-| **Room** / **Transition (door)** / **Sub-zone** | Zone type, see [Concepts → Zones](concepts.md#zones). | Room |
+| **Room** / **Door** / **Sub-zone** | Zone type, see [Concepts → Zones](concepts.md#zones). | Room |
 | **Belongs to room** | Only for sub-zones: the room it lies in. | – |
-| **Door has own lamps** | Only for doors without lamps: shows the scene, time window and light sensor settings so the door can have its own lights. | hidden |
 
 ### Take over from the area
 
@@ -59,7 +57,7 @@ Everything stays editable; the zone is created only with **Save**.
 | **Ticket duration** | How long the neighbours may turn on after the door was entered. | 20 s for new doors |
 | **Prepare at** | Brightness for pre-lighting the neighbours; 0 = off. | 30 % for new doors |
 
-> Choosing the type **Transition (door)** for a new zone sets ticket duration 20 s and prepare
+> Choosing the type **Door** for a new zone sets ticket duration 20 s and prepare
 > 30 %, independent of the defaults in the settings.
 
 ### Presence sensors
@@ -77,6 +75,34 @@ multi-target tracking on the radar.
 | Field | What it does | Default |
 |---|---|---|
 | **Own state entity (empty = global: …)** | A separate state entity just for this zone (`input_text`, `input_select`, `select`). Only needed if this zone has its own state, e.g. a kids' room that is already asleep. | empty = global |
+
+### Features
+
+Switch on only what this zone needs. A switched-off feature hides its fields and has no effect;
+switched-on features get their settings in tab **Behavior** (neighbors: own tab) and appear up
+front in the zone panel's **Settings** tab, each with **?** for an explanation.
+
+![Features in the zone editor](../screenshot-zone.png)
+
+| Feature | What it does |
+|---|---|
+| **Light follows you** | Lamps near you shine fully, distant ones are dimmed. |
+| **Fade out** | When the room becomes empty, dim first, then off after the off delay. |
+| **Dimmer knob** | A rotary knob dims all lights in the room together. |
+| **Keep on while humid** | Fan or lamp stays on as long as it is humid. |
+| **Wake-up light** | Sunrise before you wake up. |
+| **Light sensor** | Also switch on outside the time window when the room is dark. |
+| **Ticket** | Only switches on if a door was entered first – against false triggers. |
+| **Own off times (sleep, room change)** | Without: the normal off delay always applies. |
+| **Neighbors** | On entering, neighboring rooms get a ticket and pre-light dimmed. Always on for doors. |
+| **Own house state** | This zone follows its own state entity (e.g. the kids' room is already asleep). |
+| **Own light** | Only for doors: the door has its own lamps (e.g. hallway light). Then it gets scenes, time window and light sensor. Switching it off removes the lamps from the door's scenes (after a confirmation). |
+
+Sub-zones have no features of their own: they take time window, features and house state from
+their room. Zones from older versions are migrated automatically – a feature that was already in
+use is switched on, so nothing changes in behavior.
+
+For tuning tips see [Tuning your settings](tuning.md).
 
 ## Tab Behavior
 

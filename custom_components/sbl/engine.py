@@ -375,7 +375,7 @@ class SblEngine:
             return
 
         # Übergangszone: Nachbarn beim Betreten vorbereiten
-        if rising and zone["transfer"]["neighbors"] and self._enabled(zone):
+        if rising and zone["transfer"]["neighbors"] and zone.get("features", {}).get("neighbors", True) and self._enabled(zone):
             self._handout_neighbors(zone)
 
         rt.active_state = self._active_state(zone)
@@ -927,6 +927,8 @@ class SblEngine:
         zid = zone["id"]
         partners: set[str] = set()
         for t in self.store.all_zones():
+            if not t.get("features", {}).get("neighbors", True):
+                continue
             nb = t["transfer"]["neighbors"]
             if zid in nb:
                 partners.update(nb)
