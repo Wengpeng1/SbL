@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "sbl"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 PLATFORMS = ["select", "switch", "sensor", "number"]
 
