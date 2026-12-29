@@ -14,13 +14,15 @@
 
 ## Installieren
 
-### HACS (benutzerdefiniertes Repository)
+### HACS
 
 1. Öffne **HACS** in Home Assistant.
-2. Menü (⋮) → **Benutzerdefinierte Repositories**.
-3. Repository: `https://github.com/Wengpeng1/SbL`, Typ **Integration** → **Hinzufügen**.
-4. Nach **SbL** suchen, öffnen und **Herunterladen** wählen.
-5. Home Assistant neu starten.
+2. Nach **SbL** suchen, öffnen und **Herunterladen** wählen.
+3. Home Assistant neu starten.
+
+Findet die Suche SbL (noch) nicht, füge es zuerst als eigenes Repository hinzu: Menü (⋮) →
+**Benutzerdefinierte Repositories**, Repository `https://github.com/Wengpeng1/SbL`, Typ
+**Integration** → **Hinzufügen**.
 
 ### Von Hand
 

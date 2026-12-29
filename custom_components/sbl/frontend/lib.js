@@ -1,5 +1,5 @@
 // SbL – gemeinsame Bausteine für das Dashboard
-export { LitElement, html, css, nothing, svg } from "./vendor/lit.js";
+export { LitElement, html, css, unsafeCSS, nothing, svg } from "./vendor/lit.js";
 import { css, svg as _svg } from "./vendor/lit.js";
 
 // ── Radar (LD2450 über ESPHome) ─────────────────────────────────────────────

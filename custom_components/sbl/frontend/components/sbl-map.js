@@ -1,11 +1,14 @@
 // SbL – Karte: Grundriss im Hintergrund, Zonen-Karten darauf, Live-Farben.
 // Bedienung mit Maus und Finger (Pointer-Events): ziehen = verschieben, zwei Finger/Mausrad = zoomen.
 // Im Bearbeiten-Modus lassen sich die Karten verschieben, sonst öffnet ein Tipp das Live-Panel.
-import { LitElement, html, svg, css, shared, phaseInfo, fmtMs, remaining, fire, t,
+import { LitElement, html, svg, css, unsafeCSS, shared, phaseInfo, fmtMs, remaining, fire, t,
          LAMP_KINDS, homeLights, knownLights, lampHome, lampKind, lightLook, errText,
          radarOf, radarRead, radarTrail, radarSvg, radarCss, radarFit } from "../lib.js";
 
 const ROOM_W = 168, ROOM_H = 84, DOOR = 64, MIN_W = 70, MIN_H = 50, WALL = 6;
+
+// Relativ zum Modul, damit der versionierte Pfad (/sbl_frontend/b<stand>/…) stimmt
+const BANNER_URL = new URL("../static/images/sbl-banner.jpg", import.meta.url).href;
 
 // Gemerkte Ansicht (Zoom/Verschieben) der Karte im Browser
 const VIEW_KEY = "sbl-map-view";
@@ -920,7 +923,7 @@ class SblMap extends LitElement {
                          color: #fff; font-size: 20px; cursor: pointer; }
         .pb-row b { min-width: 48px; text-align: right; }
         .banner { position: absolute; left: 0; top: -240px; width: 650px; height: 235px; opacity: .35; pointer-events: none;
-                  background: url("/sbl_frontend/static/images/sbl-banner.jpg") left center / contain no-repeat; }
+                  background: url("${unsafeCSS(BANNER_URL)}") left center / contain no-repeat; }
         .links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
         .link { stroke: #4a6a8a; stroke-width: 2; stroke-dasharray: 6 6; }
         .lamp-link { stroke: #ffd54f; stroke-width: 1.5; stroke-dasharray: 3 5; opacity: .8; }

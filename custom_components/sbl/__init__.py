@@ -2,16 +2,14 @@
 from __future__ import annotations
 
 import logging
-import mimetypes
 import os
-import re
 
 import voluptuous as vol
 from aiohttp import web
 
 from homeassistant.components import websocket_api
 from homeassistant.components.frontend import async_register_built_in_panel, async_remove_panel
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
@@ -49,34 +47,6 @@ def _frontend_build(root: str) -> int:
     return int(newest)
 
 
-class SblFrontendView(HomeAssistantView):
-    """Liefert die Dashboard-Dateien aus (nur aus dem frontend-Ordner)."""
-
-    url = "/sbl_frontend/{filename:.+}"
-    name = "sbl_frontend"
-    requires_auth = False   # Browser lädt JS-Module ohne Token; nur statische Dateien
-
-    def __init__(self, root: str) -> None:
-        self.root = os.path.realpath(root)
-
-    async def get(self, request: web.Request, filename: str) -> web.StreamResponse:
-        # Versionierter Pfad /sbl_frontend/b<stand>/… → neue Module nach jedem Update (Handy-App-Cache)
-        m = re.match(r"^b\d+/(.+)$", filename)
-        if m:
-            filename = m.group(1)
-        path = os.path.realpath(os.path.join(self.root, filename))
-        # Schutz gegen ../ : nur Dateien unterhalb des frontend-Ordners
-        if not path.startswith(self.root + os.sep) or not os.path.isfile(path):
-            return web.Response(status=404)
-        mime, _ = mimetypes.guess_type(path)
-        if path.endswith(".js"):
-            mime = "application/javascript"
-        return web.FileResponse(
-            path,
-            headers={"Content-Type": mime or "application/octet-stream", "Cache-Control": "no-cache"},
-        )
-
-
 class SblFloorplanView(HomeAssistantView):
     """Grundriss-Bild: lesen (auch per signiertem Pfad) und hochladen."""
 
@@ -89,7 +59,7 @@ class SblFloorplanView(HomeAssistantView):
         data = hass.data.get(DOMAIN, {})
         store: SblStore | None = data.get("store")
         path = store.floorplan_path() if store else None
-        if not path or not os.path.isfile(path):
+        if not path or not await hass.async_add_executor_job(os.path.isfile, path):
             return web.Response(status=404)
         return web.FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
 
@@ -124,8 +94,12 @@ class SblFloorplanView(HomeAssistantView):
 # ── Setup ──────────────────────────────────────────────────────────────────────
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    hass.data.setdefault(DOMAIN, {})
-    hass.http.register_view(SblFrontendView(hass.config.path("custom_components/sbl/frontend")))
+    data = hass.data.setdefault(DOMAIN, {})
+    # Versionierter Pfad /sbl_frontend/b<stand> → neue Module nach jedem Update (Handy-App-Cache)
+    root = os.path.join(os.path.dirname(__file__), "frontend")
+    build = await hass.async_add_executor_job(_frontend_build, root)
+    data["frontend_url"] = f"/sbl_frontend/b{build}"
+    await hass.http.async_register_static_paths([StaticPathConfig(data["frontend_url"], root, True)])
     hass.http.register_view(SblFloorplanView())
     for cmd in WS_COMMANDS:
         websocket_api.async_register_command(hass, cmd)
@@ -150,7 +124,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await engine.async_start()
     await async_register_services(hass)
 
-    build = await hass.async_add_executor_job(_frontend_build, os.path.join(os.path.dirname(__file__), "frontend"))
     try:
         async_register_built_in_panel(
             hass,
@@ -161,7 +134,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             config={
                 "_panel_custom": {
                     "name": "sbl-dashboard",
-                    "module_url": f"/sbl_frontend/b{build}/sbl-dashboard.js",
+                    "module_url": f"{data['frontend_url']}/sbl-dashboard.js",
                     "embed_iframe": False,
                     "trust_external_script": False,
                 }
