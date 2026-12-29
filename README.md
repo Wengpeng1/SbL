@@ -59,13 +59,14 @@ and state. SbL comes with its own dashboard panel with a floor plan.
 
 ## Installation
 
-### HACS (custom repository)
+### HACS
 
 1. Open HACS in Home Assistant.
-2. Menu (⋮) → **Custom repositories**.
-3. Repository: `https://github.com/Wengpeng1/SbL`, type: **Integration** → **Add**.
-4. Search for **SbL**, open it and select **Download**.
-5. Restart Home Assistant.
+2. Search for **SbL**, open it and select **Download**.
+3. Restart Home Assistant.
+
+If the search does not find SbL (yet), add it as a custom repository first: menu (⋮) →
+**Custom repositories**, repository `https://github.com/Wengpeng1/SbL`, type **Integration** → **Add**.
 
 ### Manual
 
