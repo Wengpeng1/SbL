@@ -1,21 +1,54 @@
 """SbL – gemeinsame Basis für alle Entities."""
 from __future__ import annotations
 
+from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN, SIGNAL_GLOBAL_UPDATED, SIGNAL_ZONE_UPDATED, VERSION
 
-GLOBAL_DEVICE = DeviceInfo(
-    identifiers={(DOMAIN, "sbl_global")},
-    name="SbL – Sensor Based Lighting",
-    manufacturer="SbL",
-    model="Global",
-    sw_version=VERSION,
-    entry_type=DeviceEntryType.SERVICE,
-)
+# Ab HA 2026.8: via_device_id und async_get_device_by_identifier. Die Vorgänger (via_device,
+# async_get_device) entfallen mit 2027.8; der Rückfall kann weg, sobald das Minimum ≥ 2026.8 ist.
+HAS_DEVICE_ID_API = (MAJOR_VERSION, MINOR_VERSION) >= (2026, 8)
+
+GLOBAL_IDENTIFIER = (DOMAIN, "sbl_global")
+
+# Einfaches dict, weil DeviceInfo in neueren HA-Versionen kein Mapping mehr sein soll (kein **DeviceInfo)
+_GLOBAL_DEVICE_ARGS = {
+    "identifiers": {GLOBAL_IDENTIFIER},
+    "name": "SbL – Sensor Based Lighting",
+    "manufacturer": "SbL",
+    "model": "Global",
+    "sw_version": VERSION,
+    "entry_type": DeviceEntryType.SERVICE,
+}
+
+GLOBAL_DEVICE = DeviceInfo(**_GLOBAL_DEVICE_ARGS)
+
+
+@callback
+def register_global_device(hass, entry) -> None:
+    """Globales Gerät anlegen, bevor Zonen darauf verweisen (via_device_id muss existieren)."""
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **_GLOBAL_DEVICE_ARGS)
+    hass.data[DOMAIN]["global_device_id"] = device.id
+
+
+@callback
+def get_zone_device(hass, zone_id: str):
+    """Gerät einer Zone aus der Registry (None, wenn es keins gibt)."""
+    dev_reg = dr.async_get(hass)
+    if HAS_DEVICE_ID_API:
+        return dev_reg.async_get_device_by_identifier((DOMAIN, zone_id), hass.data[DOMAIN]["entry_id"])
+    return dev_reg.async_get_device(identifiers={(DOMAIN, zone_id)})
+
+
+def _via_global_device(hass) -> dict:
+    if HAS_DEVICE_ID_API:
+        return {"via_device_id": hass.data[DOMAIN]["global_device_id"]}
+    return {"via_device": GLOBAL_IDENTIFIER}
 
 
 class SblGlobalEntity(Entity):
@@ -60,7 +93,7 @@ class SblZoneEntity(Entity):
             manufacturer="SbL",
             model="Tür" if zone.get("type") == "transfer" else "Zone",
             sw_version=VERSION,
-            via_device=(DOMAIN, "sbl_global"),
+            **_via_global_device(hass),
         )
 
     @property

@@ -25,6 +25,7 @@ from .const import (
     VERSION,
 )
 from .engine import SblEngine
+from .entity import get_zone_device, register_global_device
 from .services import async_register_services, async_unregister_services
 from .store import SblStore
 
@@ -116,6 +117,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     data["store"] = store
     data["engine"] = engine
 
+    register_global_device(hass, entry)   # vor den Plattformen: Zonen verweisen auf seine id
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Türen (Übergänge) haben kein eigenes Gerät mehr: Reste aus früheren Versionen entfernen
     for z in store.all_zones():
@@ -159,7 +161,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_remove_panel(hass, PANEL_URL)
     except Exception:  # noqa: BLE001
         pass
-    for key in ("engine", "store", "adders", "entities"):
+    for key in ("engine", "store", "adders", "entities", "global_device_id"):
         data.pop(key, None)
     return ok
 
@@ -193,10 +195,9 @@ def _remove_zone_entities(hass: HomeAssistant, zone_id: str) -> None:
     for ent in er.async_entries_for_config_entry(ent_reg, entry_id):
         if ent.unique_id.startswith(f"sbl_{zone_id}_"):
             ent_reg.async_remove(ent.entity_id)
-    dev_reg = dr.async_get(hass)
-    device = dev_reg.async_get_device(identifiers={(DOMAIN, zone_id)})
+    device = get_zone_device(hass, zone_id)
     if device:
-        dev_reg.async_remove_device(device.id)
+        dr.async_get(hass).async_remove_device(device.id)
 
 
 async def _sync_zone_device(hass: HomeAssistant, zone: dict, created: bool) -> None:
@@ -204,7 +205,7 @@ async def _sync_zone_device(hass: HomeAssistant, zone: dict, created: bool) -> N
     if zone.get("type") == "transfer":
         _remove_zone_entities(hass, zone["id"])
         return
-    has_device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, zone["id"])}) is not None
+    has_device = get_zone_device(hass, zone["id"]) is not None
     if created or not has_device:
         await _add_zone_entities(hass, zone)
     else:
@@ -212,10 +213,9 @@ async def _sync_zone_device(hass: HomeAssistant, zone: dict, created: bool) -> N
 
 
 def _rename_zone_device(hass: HomeAssistant, zone: dict) -> None:
-    dev_reg = dr.async_get(hass)
-    device = dev_reg.async_get_device(identifiers={(DOMAIN, zone["id"])})
+    device = get_zone_device(hass, zone["id"])
     if device and device.name != f"SbL {zone['name']}":
-        dev_reg.async_update_device(device.id, name=f"SbL {zone['name']}")
+        dr.async_get(hass).async_update_device(device.id, name=f"SbL {zone['name']}")
 
 
 def _ws_admin_error(connection, msg) -> bool:
