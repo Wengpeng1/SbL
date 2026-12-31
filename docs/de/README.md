@@ -11,7 +11,7 @@ brauchst du nicht.
 
 | Seite | Was du dort findest |
 |---|---|
-| [Erste Schritte](getting-started.md) | Installation (HACS oder von Hand), Integration hinzufügen, erste Zone in fünf Minuten, erste Szene |
+| [Erste Schritte](getting-started.md) | Installation (Marketplace, HACS oder von Hand), Integration hinzufügen, erste Zone in fünf Minuten, erste Szene |
 | [Grundbegriffe](concepts.md) | Zonen, Unterzonen, Türen, Tickets, Vorbereiten, Übergabe, Haus-Zustände, Szenen, Profile, natürliches Licht, Ausklingen, Anlassen, Wecklicht, Lichtsensor und Zeitfenster, Personenzahl – und wie SbL entscheidet |
 | [Zonen-Editor](zone-editor.md) | Jedes Feld im Zonen-Editor (Reiter **Allgemein**, **Verhalten**, **Nachbarn**, **Szenen**) |
 | [Einstellungen optimieren](tuning.md) | Wo was steht, welcher Zonen-Typ und welche Funktionen, Zeiten, Zeitfenster und Lichtsensor, Tickets – wie man eine Zone nachstellt |

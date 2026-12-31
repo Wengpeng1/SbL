@@ -10,7 +10,7 @@ and a settings page. Everything is set up in the user interface; there is no YAM
 
 | Page | What you find there |
 |---|---|
-| [Getting started](getting-started.md) | Install (HACS or manual), add the integration, your first zone in five minutes, your first scene |
+| [Getting started](getting-started.md) | Install (Marketplace, HACS or manual), add the integration, your first zone in five minutes, your first scene |
 | [Concepts](concepts.md) | Zones, sub-zones, doors, tickets, preparing, handover, house states, scenes, profiles, natural light, soft off, hold, wake-up light, light sensor and time window, people count – and how SbL decides |
 | [Zone editor](zone-editor.md) | Every field of the zone editor (tabs **General**, **Behavior**, **Neighbors**, **Scenes**) |
 | [Tuning your settings](tuning.md) | Where each setting lives, which zone type and features to use, timing, time window and light sensor, tickets – how to tune a zone |
