@@ -2,7 +2,7 @@
 
 ![SbL](custom_components/sbl/frontend/static/images/sbl-banner.jpg)
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg?logo=homeassistant&logoColor=white)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Wengpeng1&repository=SbL&category=integration)
 [![Validate](https://github.com/Wengpeng1/SbL/actions/workflows/validate.yml/badge.svg)](https://github.com/Wengpeng1/SbL/actions/workflows/validate.yml)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/wengpeng1)
 
@@ -59,14 +59,16 @@ and state. SbL comes with its own dashboard panel with a floor plan.
 
 ## Installation
 
-### HACS
+### Marketplace
 
-1. Open HACS in Home Assistant.
-2. Search for **SbL**, open it and select **Download**.
+[![Open SbL in the Marketplace of your Home Assistant instance.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Wengpeng1&repository=SbL&category=integration)
+
+1. Click the button above, or go to **Settings → Marketplace** and search for **SbL**.
+2. Select **Install**.
 3. Restart Home Assistant.
 
-If the search does not find SbL (yet), add it as a custom repository first: menu (⋮) →
-**Custom repositories**, repository `https://github.com/Wengpeng1/SbL`, type **Integration** → **Add**.
+The Marketplace is part of Home Assistant since 2026.11. On older versions, search for **SbL** in
+[HACS](https://hacs.xyz) and select **Download** instead.
 
 ### Manual
 

@@ -14,14 +14,16 @@
 
 ## Install
 
-### HACS
+### Marketplace
 
-1. Open **HACS** in Home Assistant.
-2. Search for **SbL**, open it and select **Download**.
+[![Open SbL in the Marketplace of your Home Assistant instance.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Wengpeng1&repository=SbL&category=integration)
+
+1. Click the button above, or go to **Settings → Marketplace** and search for **SbL**.
+2. Select **Install**.
 3. Restart Home Assistant.
 
-If the search does not find SbL (yet), add it as a custom repository first: menu (⋮) →
-**Custom repositories**, repository `https://github.com/Wengpeng1/SbL`, type **Integration** → **Add**.
+The Marketplace is part of Home Assistant since 2026.11. On older versions, search for **SbL** in
+[HACS](https://hacs.xyz) and select **Download** instead.
 
 ### Manual
 
@@ -30,7 +32,7 @@ If the search does not find SbL (yet), add it as a custom repository first: menu
    Home Assistant.
 3. Restart Home Assistant.
 
-> After every update (HACS or manual) restart Home Assistant. The panel's files get a new address
+> After every update (Marketplace, HACS or manual) restart Home Assistant. The panel's files get a new address
 > only at startup – without a restart your browser keeps showing the old panel.
 
 ## Add the integration
